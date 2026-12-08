@@ -1,0 +1,31 @@
+name: Release
+
+# Baut den Windows-Installer und veröffentlicht ihn als GitHub Release.
+# Starten: auf github.com → Actions → Release → Run workflow
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Mikrofon-Test
+        run: npm run test:mic
+
+      - name: Installer bauen und veröffentlichen
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
