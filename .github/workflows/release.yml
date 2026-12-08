@@ -25,6 +25,19 @@ jobs:
       - name: Mikrofon-Test
         run: npm run test:mic
 
+      - name: Versions-Tag setzen
+        shell: bash
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git ls-remote --exit-code --tags origin "$V" >/dev/null; then
+            echo "Tag $V gibt es schon"
+          else
+            git tag "$V"
+            git push origin "$V"
+          fi
+
       - name: Installer bauen und veröffentlichen
         run: npx electron-builder --win --publish always
         env:
